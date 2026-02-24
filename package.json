@@ -1,0 +1,38 @@
+{
+  "name": "gestionnaire-taches-linux",
+  "version": "1.0.0",
+  "description": "Un gestionnaire de tâches Linux moderne et élégant construit avec Electron",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder build --linux",
+    "build:deb": "electron-builder build --linux deb",
+    "build:appimage": "electron-builder build --linux AppImage",
+    "pack": "electron-builder --dir"
+  },
+  "keywords": ["linux", "task-manager", "electron", "process", "system-monitor"],
+  "author": "GestionnaireTask",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.0",
+    "pidusage": "^3.0.2",
+    "systeminformation": "^5.21.0"
+  },
+  "build": {
+    "appId": "com.gestionnaire.taches.linux",
+    "productName": "Gestionnaire de Tâches Linux",
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "assets/icon.png",
+      "category": "System"
+    },
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

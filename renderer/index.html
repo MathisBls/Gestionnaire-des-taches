@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:;" />
+  <title>Gestionnaire de Tâches Linux</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+  <!-- ══════════════════════════ TITLEBAR ══ -->
+  <div id="titlebar">
+    <div id="titlebar-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <rect x="2" y="3" width="20" height="18" rx="3" stroke="var(--accent)" stroke-width="2" />
+        <path d="M8 12h8M12 8v8" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </div>
+    <span id="titlebar-title">Gestionnaire de Tâches Linux</span>
+    <div id="titlebar-drag"></div>
+    <div id="titlebar-controls">
+      <button id="btn-minimize" class="window-btn"><svg width="12" height="2" viewBox="0 0 12 2">
+          <line x1="1" y1="1" x2="11" y2="1" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg></button>
+      <button id="btn-maximize" class="window-btn"><svg width="12" height="12" viewBox="0 0 12 12">
+          <rect x="1" y="1" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.5" fill="none" />
+        </svg></button>
+      <button id="btn-close" class="window-btn close-btn"><svg width="12" height="12" viewBox="0 0 12 12">
+          <line x1="1" y1="1" x2="11" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <line x1="11" y1="1" x2="1" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg></button>
+    </div>
+  </div>
+
+  <div id="app">
+    <!-- ══════════════════════ SIDEBAR ══ -->
+    <nav id="sidebar">
+      <div id="sidebar-header">
+        <div id="system-badge">
+          <div id="system-badge-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="4" stroke="var(--accent)" stroke-width="1.5" />
+              <path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <div id="hostname-label">Chargement...</div>
+            <div id="uptime-label">--</div>
+          </div>
+        </div>
+      </div>
+      <ul id="nav-list">
+        <li class="nav-item active" data-tab="processes"><span class="nav-icon"><svg width="16" height="16"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg></span><span class="nav-label">Processus</span></li>
+        <li class="nav-item" data-tab="performance"><span class="nav-icon"><svg width="16" height="16"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg></span><span class="nav-label">Performances</span></li>
+        <li class="nav-item" data-tab="network"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg></span><span class="nav-label">Réseau</span></li>
+        <li class="nav-item" data-tab="disks"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3" />
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+            </svg></span><span class="nav-label">Disques</span></li>
+        <li class="nav-item" data-tab="settings"><span class="nav-icon"><svg width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg></span><span class="nav-label">Paramètres</span></li>
+      </ul>
+      <div id="sidebar-stats">
+        <div class="mini-stat">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          <div class="mini-bar-track">
+            <div class="mini-bar-fill" id="sb-cpu-bar"></div>
+          </div>
+          <span class="mini-stat-value" id="sb-cpu-val">--%</span>
+        </div>
+        <div class="mini-stat">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <line x1="8" y1="10" x2="16" y2="10" />
+            <line x1="8" y1="14" x2="16" y2="14" />
+          </svg>
+          <div class="mini-bar-track">
+            <div class="mini-bar-fill" id="sb-ram-bar" style="--bar-color:var(--accent-amber)"></div>
+          </div>
+          <span class="mini-stat-value" id="sb-ram-val">--%</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ══════════════════════ CONTENT ══ -->
+    <main id="content">
+
+      <!-- ── Processus ── -->
+      <section id="tab-processes" class="tab-section active">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Processus</h1>
+            <p class="section-sub" id="proc-count">--</p>
+          </div>
+          <div class="section-actions">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="text" id="search-input" placeholder="Rechercher..." autocomplete="off" />
+              <button id="search-clear" class="icon-btn" style="opacity:0"><svg width="14" height="14"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg></button>
+            </div>
+            <select id="user-filter" class="select-styled">
+              <option value="">Tous les utilisateurs</option>
+            </select>
+            <button id="btn-refresh" class="btn btn-ghost">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              Actualiser
+            </button>
+          </div>
+        </div>
+        <div class="table-container" style="position:relative">
+          <div id="empty-placeholder" class="hidden"
+            style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-muted);gap:10px;pointer-events:none">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"
+              opacity=".3">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="8" y1="15" x2="16" y2="15" />
+              <line x1="9" y1="9" x2="9.01" y2="9" />
+              <line x1="15" y1="9" x2="15.01" y2="9" />
+            </svg>
+            <span>Aucun processus trouvé</span>
+          </div>
+          <table id="process-table">
+            <thead>
+              <tr>
+                <th class="col-sortable" data-sort="name">Nom <span class="sort-arrow">↕</span></th>
+                <th class="col-sortable" data-sort="pid">PID <span class="sort-arrow">↕</span></th>
+                <th class="col-sortable" data-sort="user">Utilisateur <span class="sort-arrow">↕</span></th>
+                <th class="col-sortable active-sort sort-desc" data-sort="cpu">CPU % <span class="sort-arrow">↓</span>
+                </th>
+                <th class="col-sortable" data-sort="mem">Mém. % <span class="sort-arrow">↕</span></th>
+                <th class="col-sortable" data-sort="rss">RSS <span class="sort-arrow">↕</span></th>
+                <th>État</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="process-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Performances ── -->
+      <section id="tab-performance" class="tab-section perf-scroll">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Performances</h1>
+            <p class="section-sub" id="perf-cpu-brand">--</p>
+          </div>
+        </div>
+
+        <!-- CPU block -->
+        <div class="perf-block">
+          <div class="perf-block-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"
+              stroke-linecap="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+            CPU
+            <span class="perf-block-pct" id="perf-cpu-avg">--%</span>
+          </div>
+          <div class="perf-block-body">
+            <!-- Graphe multi-cœurs -->
+            <div class="chart-wrap-tall"><canvas id="chart-cpu-multi"></canvas></div>
+            <!-- Légende cœurs colorés -->
+            <div id="cpu-cores-legend" class="cpu-cores-legend"></div>
+            <!-- Stats CPU -->
+            <div class="perf-stats-row">
+              <div class="pstat"><span>Cœurs</span><strong id="perf-cores">--</strong></div>
+              <div class="pstat"><span>Fréquence</span><strong id="perf-speed">-- GHz</strong></div>
+              <div class="pstat"><span>Température</span><strong id="perf-temp">--</strong></div>
+            </div>
+            <div class="perf-cpu-info-line" id="perf-cpu-info">--</div>
+          </div>
+        </div>
+
+        <!-- RAM block -->
+        <div class="perf-block">
+          <div class="perf-block-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2"
+              stroke-linecap="round">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="9" y1="8" x2="15" y2="8" />
+              <line x1="9" y1="12" x2="15" y2="12" />
+            </svg>
+            Mémoire et Swap
+            <span class="perf-block-pct" id="perf-mem-load" style="color:var(--accent-amber)">--%</span>
+          </div>
+          <div class="perf-block-body">
+            <div class="chart-wrap"><canvas id="chart-ram"></canvas></div>
+            <div class="mem-breakdown" id="mem-breakdown" style="margin-bottom:12px"></div>
+            <div class="perf-mem-two-col">
+              <div>
+                <div class="perf-mem-label">Mémoire</div>
+                <div class="perf-mem-val" id="perf-mem-used">--</div>
+                <div class="perf-mem-sub">de <span id="perf-mem-total">--</span> · Cache <span
+                    id="perf-mem-cache">--</span></div>
+              </div>
+              <div>
+                <div class="perf-mem-label">Swap</div>
+                <div class="perf-mem-val" id="perf-swap">--</div>
+                <div class="perf-mem-sub">Disponible : <span id="perf-mem-avail">--</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Réseau block (graphe dans perf) -->
+        <div class="perf-block">
+          <div class="perf-block-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2"
+              stroke-linecap="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            Réseau
+          </div>
+          <div class="perf-block-body">
+            <div class="chart-wrap"><canvas id="chart-network"></canvas></div>
+            <!-- Légende graphe réseau -->
+            <div class="net-graph-legend">
+              <div class="ngl-item"><span class="ngl-dot" style="background:#06b6d4"></span><span>Réception</span></div>
+              <div class="ngl-item"><span class="ngl-dot" style="background:#f97316"></span><span>Envoi</span></div>
+            </div>
+            <div class="perf-net-stats">
+              <div class="perf-net-stat rx">
+                <div class="perf-net-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <polyline points="19 12 12 19 5 12" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="perf-net-label">Réception</div>
+                  <div class="perf-net-speed" id="net-rx-speed" style="color:#06b6d4">-- B/s</div>
+                  <div class="perf-net-total">Total reçu : <span id="net-total-rx">--</span></div>
+                </div>
+              </div>
+              <div class="perf-net-stat tx">
+                <div class="perf-net-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.5">
+                    <line x1="12" y1="19" x2="12" y2="5" />
+                    <polyline points="5 12 12 5 19 12" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="perf-net-label">Envoi</div>
+                  <div class="perf-net-speed" id="net-tx-speed" style="color:#f97316">-- B/s</div>
+                  <div class="perf-net-total">Total envoyé : <span id="net-total-tx">--</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disque I/O block -->
+        <div class="perf-block">
+          <div class="perf-block-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2"
+              stroke-linecap="round">
+              <ellipse cx="12" cy="5" rx="9" ry="3" />
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+            </svg>
+            Disque (I/O)
+          </div>
+          <div class="perf-block-body">
+            <div class="chart-wrap"><canvas id="chart-disk"></canvas></div>
+            <div class="net-graph-legend">
+              <div class="ngl-item"><span class="ngl-dot" style="background:#22c55e"></span><span>Lecture</span></div>
+              <div class="ngl-item"><span class="ngl-dot" style="background:#f43f5e"></span><span>Écriture</span></div>
+            </div>
+            <div class="perf-net-stats">
+              <div class="perf-net-stat">
+                <div class="perf-net-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e"
+                    stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <polyline points="19 12 12 19 5 12" />
+                  </svg></div>
+                <div>
+                  <div class="perf-net-label">Lecture</div>
+                  <div class="perf-net-speed" id="disk-read-speed" style="color:#22c55e">-- B/s</div>
+                  <div class="perf-net-total">Total lu : <span id="disk-total-read">--</span></div>
+                </div>
+              </div>
+              <div class="perf-net-stat">
+                <div class="perf-net-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f43f5e"
+                    stroke-width="2.5">
+                    <line x1="12" y1="19" x2="12" y2="5" />
+                    <polyline points="5 12 12 5 19 12" />
+                  </svg></div>
+                <div>
+                  <div class="perf-net-label">Écriture</div>
+                  <div class="perf-net-speed" id="disk-write-speed" style="color:#f43f5e">-- B/s</div>
+                  <div class="perf-net-total">Total écrit : <span id="disk-total-write">--</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OS Info -->
+        <div class="os-info-card">
+          <h3 class="os-info-title">Informations système</h3>
+          <div class="os-info-grid" id="os-info-grid"></div>
+        </div>
+      </section>
+
+      <!-- ── Réseau ── -->
+      <section id="tab-network" class="tab-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Réseau</h1>
+            <p class="section-sub">Interfaces et trafic en temps réel</p>
+          </div>
+        </div>
+        <div id="network-interface-cards" class="network-grid">
+          <div class="loading-placeholder">
+            <div class="spinner"></div><span>Chargement…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Disques ── -->
+      <section id="tab-disks" class="tab-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Disques</h1>
+            <p class="section-sub">Systèmes de fichiers montés</p>
+          </div>
+        </div>
+        <div id="disk-cards" class="disk-grid">
+          <div class="loading-placeholder">
+            <div class="spinner"></div><span>Chargement…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Paramètres ── -->
+      <section id="tab-settings" class="tab-section">
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">Paramètres</h1>
+            <p class="section-sub">Personnalisation et préférences</p>
+          </div>
+        </div>
+        <div class="settings-body">
+
+          <div class="settings-card">
+            <div class="settings-card-header">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <circle cx="12" cy="12" r="6" />
+                <circle cx="12" cy="12" r="2" />
+              </svg>
+              <div>
+                <div class="settings-card-title">Thème de l'interface</div>
+                <div class="settings-card-sub">Choisissez parmi 5 thèmes — sauvegardé automatiquement</div>
+              </div>
+            </div>
+            <div class="theme-grid">
+              <button class="theme-btn" data-theme="nebula">
+                <div class="theme-preview" style="--tp1:#0b0b16;--tp2:#7c6ef7"></div><span
+                  class="theme-name">Nebula</span><span class="theme-desc">Violet sombre</span>
+              </button>
+              <button class="theme-btn" data-theme="ocean">
+                <div class="theme-preview" style="--tp1:#e8f4fd;--tp2:#0ea5e9"></div><span
+                  class="theme-name">Ocean</span><span class="theme-desc">Cyan clair</span>
+              </button>
+              <button class="theme-btn" data-theme="midnight">
+                <div class="theme-preview" style="--tp1:#000008;--tp2:#a78bfa"></div><span
+                  class="theme-name">Midnight</span><span class="theme-desc">Noir profond</span>
+              </button>
+              <button class="theme-btn" data-theme="ember">
+                <div class="theme-preview" style="--tp1:#0f0804;--tp2:#f97316"></div><span
+                  class="theme-name">Ember</span><span class="theme-desc">Orange chaud</span>
+              </button>
+              <button class="theme-btn" data-theme="matrix">
+                <div class="theme-preview" style="--tp1:#000d00;--tp2:#00ff41"></div><span
+                  class="theme-name">Matrix</span><span class="theme-desc">Vert terminal</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-header">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"
+                stroke-linecap="round">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              <div>
+                <div class="settings-card-title">Intervalle de rafraîchissement</div>
+                <div class="settings-card-sub">Fréquence de mise à jour (redémarrage requis après changement)</div>
+              </div>
+            </div>
+            <div class="settings-row"><input type="range" id="refresh-slider" min="1000" max="10000" step="500"
+                class="settings-slider" /><span class="settings-val" id="refresh-val">2.5s</span></div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-header">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"
+                stroke-linecap="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <line x1="3" y1="9" x2="21" y2="9" />
+                <line x1="9" y1="21" x2="9" y2="9" />
+              </svg>
+              <div>
+                <div class="settings-card-title">Affichage</div>
+                <div class="settings-card-sub">Options de visibilité</div>
+              </div>
+            </div>
+            <div class="settings-toggle-row">
+              <div>
+                <div class="settings-toggle-label">Processus système (root)</div>
+                <div class="settings-toggle-sub">Inclure les processus kernel sans activité visible</div>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="toggle-kernel" /><span
+                  class="toggle-slider"></span></label>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="settings-card-header">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-red)" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <div>
+                <div class="settings-card-title">Seuil d'alerte CPU</div>
+                <div class="settings-card-sub">Colorer en rouge au-dessus de ce seuil</div>
+              </div>
+            </div>
+            <div class="settings-row"><input type="range" id="cpu-threshold" min="30" max="95" step="5"
+                class="settings-slider" /><span class="settings-val" id="cpu-threshold-val">70%</span></div>
+          </div>
+
+          <div class="settings-card settings-about">
+            <div class="about-logo"><svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="3" width="20" height="18" rx="3" stroke="var(--accent)" stroke-width="2" />
+                <path d="M8 12h8M12 8v8" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />
+              </svg></div>
+            <div class="about-name">Gestionnaire de Tâches Linux</div>
+            <div class="about-ver">Version 1.0.0 · Electron.js · systeminformation · Chart.js</div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- CONTEXT MENU -->
+  <div id="context-menu" class="hidden">
+    <div class="ctx-header">
+      <div class="ctx-proc-icon" id="ctx-proc-icon"></div>
+      <div>
+        <div class="ctx-proc-name" id="ctx-proc-name">--</div>
+        <div class="ctx-proc-pid" id="ctx-proc-pid">PID --</div>
+      </div>
+    </div>
+    <div class="ctx-divider"></div>
+    <button class="ctx-item" id="ctx-details"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>Voir les détails</button>
+    <button class="ctx-item" id="ctx-sigterm"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="var(--accent-amber)" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg><span>Terminer (SIGTERM)</span><span class="ctx-badge warning">15</span></button>
+    <button class="ctx-item ctx-item-danger" id="ctx-sigkill"><svg width="14" height="14" viewBox="0 0 24 24"
+        fill="none" stroke="var(--accent-red)" stroke-width="2">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      </svg><span>Forcer (SIGKILL)</span><span class="ctx-badge danger">9</span></button>
+    <div class="ctx-divider"></div>
+    <button class="ctx-item" id="ctx-sigstop"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2">
+        <rect x="6" y="4" width="4" height="16" />
+        <rect x="14" y="4" width="4" height="16" />
+      </svg>Suspendre (SIGSTOP)</button>
+    <button class="ctx-item" id="ctx-sigcont"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2">
+        <polygon points="5 3 19 12 5 21 5 3" />
+      </svg>Reprendre (SIGCONT)</button>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal" role="dialog" aria-modal="true">
+      <div id="modal-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)"
+          stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg></div>
+      <h2 id="modal-title">Terminer le processus</h2>
+      <p id="modal-body">Êtes-vous sûr ?</p>
+      <div id="modal-process-info"></div>
+      <div id="modal-actions">
+        <button id="modal-cancel" class="btn btn-ghost">Annuler</button>
+        <button id="modal-sigterm" class="btn btn-warning"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>SIGTERM</button>
+        <button id="modal-sigkill" class="btn btn-danger"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>SIGKILL</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
